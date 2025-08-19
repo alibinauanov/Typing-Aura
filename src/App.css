@@ -1,0 +1,197 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  background: #0a0a0a;
+  min-height: 100vh;
+  color: white;
+  overflow-x: hidden;
+}
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+  text-align: center;
+  color: #ffffff;
+}
+
+.typed-text {
+  font-size: 1.2rem;
+  font-weight: 300;
+  color: #888;
+  text-align: center;
+  min-height: 30px;
+  margin-bottom: 2rem;
+  letter-spacing: 1px;
+}
+
+.keyboard-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.connection-canvas {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.keyboard-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.keyboard-hidden {
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.keyboard-row.row-1 {
+  margin-left: 30px;
+}
+
+.keyboard-row.row-2 {
+  margin-left: 60px;
+}
+
+.space-row {
+  margin-top: 10px;
+}
+
+.key {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ccc;
+  transition: all 0.2s ease;
+  user-select: none;
+  backdrop-filter: blur(10px);
+}
+
+.key.active {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: white;
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+}
+
+.space-key {
+  width: 300px;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.instructions {
+  font-size: 0.9rem;
+  color: #666;
+  text-align: center;
+  margin-top: 2rem;
+  font-weight: 300;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+  
+  .title {
+    font-size: 2rem;
+  }
+  
+  .key {
+    width: 50px;
+    height: 50px;
+    font-size: 12px;
+  }
+  
+  .space-key {
+    width: 250px;
+  }
+  
+  .connection-canvas {
+    width: 600px !important;
+    height: 200px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 1.5rem;
+  }
+  
+  .key {
+    width: 40px;
+    height: 40px;
+    font-size: 11px;
+  }
+  
+  .space-key {
+    width: 200px;
+  }
+  
+  .connection-canvas {
+    width: 500px !important;
+    height: 160px !important;
+  }
+  
+  .keyboard-row {
+    gap: 8px;
+  }
+  
+  .keyboard {
+    gap: 8px;
+  }
+}
