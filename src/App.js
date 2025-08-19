@@ -7,8 +7,10 @@ function App() {
   const [keyPresses, setKeyPresses] = useState([]);
   const [showKeyboard, setShowKeyboard] = useState(true);
   const [isTyping, setIsTyping] = useState(false);
+  const [animationTime, setAnimationTime] = useState(0);
   const canvasRef = useRef(null);
   const typingTimeoutRef = useRef(null);
+  const animationRef = useRef(null);
 
   // QWERTY keyboard layout
   const keyboardLayout = useMemo(() => [
@@ -89,7 +91,23 @@ function App() {
     };
   }, [keyboardLayout]);
 
-  // Draw connecting lines between recent key presses
+  // Animation loop for dynamic effects
+  useEffect(() => {
+    const animate = () => {
+      setAnimationTime(prev => prev + 0.02);
+      animationRef.current = requestAnimationFrame(animate);
+    };
+    
+    animationRef.current = requestAnimationFrame(animate);
+    
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, []);
+
+  // Advanced 3D wave line drawing
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -102,7 +120,7 @@ function App() {
     // Only draw if we have at least 2 key presses
     if (keyPresses.length < 2) return;
     
-    // Draw lines between ALL consecutive key presses
+    // Draw advanced wave lines between ALL consecutive key presses
     for (let i = 0; i < keyPresses.length - 1; i++) {
       const currentKey = keyPresses[i];
       const nextKey = keyPresses[i + 1];
@@ -122,21 +140,62 @@ function App() {
         const endX = nextPos.col * (keyWidth + keyGap) + keyWidth / 2 + (nextPos.row === 1 ? 30 : nextPos.row === 2 ? 60 : 0);
         const endY = nextPos.row * (keyHeight + keyGap) + keyHeight / 2;
         
-        // Draw line with fade effect based on position in sequence
+        // Line properties
         const totalLines = keyPresses.length - 1;
-        const opacity = Math.max(0.3, 1 - (i / Math.max(totalLines, 10)) * 0.7);
+        const baseOpacity = Math.max(0.3, 1 - (i / Math.max(totalLines, 10)) * 0.7);
+        const lineDistance = Math.sqrt(Math.pow(endX - startX, 2) + Math.pow(endY - startY, 2));
         
-        ctx.strokeStyle = `rgba(255, 255, 255, ${opacity})`;
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
+        // Subtle color variation
+        const hue = 200 + Math.sin(animationTime * 0.5 + i * 0.3) * 30; // Gentle blue to cyan range
+        const saturation = 40 + Math.sin(animationTime * 0.8 + i) * 10; // Subtle saturation
+        const lightness = 70 + Math.sin(animationTime + i) * 10; // Gentle brightness variation
         
+        // Minimal wave effect parameters
+        const waveAmplitude = 3 + Math.sin(animationTime * 0.5 + i) * 2; // Very subtle waves
+        const segments = Math.max(15, Math.floor(lineDistance / 8));
+        
+        // Draw subtle wave line
         ctx.beginPath();
-        ctx.moveTo(startX, startY);
-        ctx.lineTo(endX, endY);
+        for (let segment = 0; segment <= segments; segment++) {
+          const t = segment / segments;
+          const x = startX + (endX - startX) * t;
+          const y = startY + (endY - startY) * t;
+          
+          // Apply very subtle wave transformations
+          const waveOffset = Math.sin(t * Math.PI * 2 + animationTime * 0.8 + i * 0.5) * waveAmplitude * Math.sin(t * Math.PI);
+          
+          // Calculate perpendicular direction for minimal wave displacement
+          const dx = endX - startX;
+          const dy = endY - startY;
+          const length = Math.sqrt(dx * dx + dy * dy);
+          const perpX = -dy / length;
+          const perpY = dx / length;
+          
+          const finalX = x + perpX * waveOffset;
+          const finalY = y + perpY * waveOffset;
+          
+          if (segment === 0) {
+            ctx.moveTo(finalX, finalY);
+          } else {
+            ctx.lineTo(finalX, finalY);
+          }
+        }
+        
+        // Clean, minimal line style
+        ctx.strokeStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${baseOpacity})`;
+        ctx.lineWidth = 2 + Math.sin(animationTime * 0.5 + i) * 0.5; // Very subtle thickness variation
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
         ctx.stroke();
+        
+        // Minimal glow effect
+        ctx.shadowColor = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+        ctx.shadowBlur = 3 + Math.sin(animationTime + i) * 1; // Subtle glow
+        ctx.stroke();
+        ctx.shadowBlur = 0;
       }
     }
-  }, [keyPresses, getKeyPosition]);
+  }, [keyPresses, getKeyPosition, animationTime]);
 
   return (
     <div className="App">
